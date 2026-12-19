@@ -40,8 +40,8 @@ function resolvedPalette(): Palette | null {
 
 export class Logger {
   #indent = 0;
-  path?: string;
-  prefix?: string;
+  #path: string;
+  #prefix?: string;
 
   constructor(options?: LoggerOptions) {
     const processLogPath =
@@ -49,27 +49,32 @@ export class Logger {
     const astroLogPath = (import.meta as RuntimeImportMeta).env?.LOG_PATH;
 
     if (options?.path !== undefined) {
-      this.path = options.path;
+      this.#path = options.path;
     } else if (processLogPath) {
-      this.path = processLogPath;
+      this.#path = processLogPath;
     } else if (astroLogPath) {
-      this.path = astroLogPath;
+      this.#path = astroLogPath;
     } else {
-      this.path = DEFAULT_LOG_PATH;
+      this.#path = DEFAULT_LOG_PATH;
     }
 
     if (options?.prefix !== undefined) {
-      this.prefix = options.prefix;
+      this.#prefix = options.prefix;
     }
   }
 
-  child(options?: LoggerOptions): Logger {
-    if (options?.prefix !== undefined) {
-      this.prefix = this.prefix
-        ? `${this.prefix}:${options.prefix}`
-        : options.prefix;
-    }
-    return this;
+  get path(): string {
+    return this.#path;
+  }
+
+  get prefix(): string | undefined {
+    return this.#prefix;
+  }
+
+  withPrefix(prefix: string): Logger {
+    const combinedPrefix = this.#prefix ? `${this.#prefix}:${prefix}` : prefix;
+
+    return new Logger({ path: this.#path, prefix: combinedPrefix });
   }
 
   async #writeToFile(env: Environment, line: string) {

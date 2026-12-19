@@ -75,16 +75,18 @@ Every log call writes a plain-text line (no ANSI codes) to the configured path i
 ### Using as a default logger
 
 ```ts
-import { defaultLogger } from "clogs.ts";
+import { defaultLogger, Logger } from "clogs.ts";
 
 // The default is already ./logs/YYYY-MM-DD.log.
 defaultLogger.Info("agora salva em arquivo");
 
-// Add a prefix to subsequent messages:
-defaultLogger.prefix = "api";
+// Create a scoped logger without mutating the shared default:
+const apiLogger = defaultLogger.withPrefix("api");
+apiLogger.Info("prefixo isolado: [api]");
 
-// Override it when needed:
-defaultLogger.path = "./logs/app.log";
+// Override path per logger instance:
+const appLogger = new Logger({ path: "./logs/app.log", prefix: "app" });
+appLogger.Info("salvo em arquivo");
 ```
 
 ### Browser support (devtools)
